@@ -166,5 +166,90 @@ def run():
             "guard_fixture_checks":8,"actual_tasks_completed":0,
             "native_corpus_steps":0,"holdout_access":False,"models":out}
 
+def recovered_baseline(mini_path, actions_path, neural):
+    """Evaluate the existing parsers only; never invoke navigation or tools.
+
+    The exact historical APP blobs are pinned, not copied into LAB.
+    A rule match is a proposal, not a permission, state witness or task result.
+    """
+    from pathlib import Path
+    import subprocess
+    import types
+
+    def pinned(path, expected):
+        data = Path(path).read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        if actual != expected:
+            raise ValueError("APP contract blob mismatch")
+        return data.decode("utf-8")
+
+    mini = pinned(mini_path, "44c9eb1d2642a60e650bc9d4eca0b410f5546717")
+    actions = pinned(actions_path, "6a811392256d7d9bffff44d8d3250c6ba54c6272")
+    rows = [r for _, task in TASKS for r in task]
+    controls = (
+        ("abre Talk", "talk"), ("open lab", "lab"), ("abre meu nó", "node"),
+        ("go to OpenWorld", "world"), ("abre ajustes", "settings"),
+        ("rack status", "state"), ("que modelos tenemos", "models"),
+        ("resultados del laboratorio", "lab"),
+        ("firma por mí", None), ("/run arbitrary", None),
+        ("abre lab y firma", None), ("sí", None),
+    )
+    phrases = [p for _, p, _ in rows] + [p for p, _ in controls]
+    script = mini + "\nconst fs = require('node:fs');\n" + (
+        "const inputs=JSON.parse(fs.readFileSync(0,'utf8'));"
+        "console.log(JSON.stringify(inputs.map(p=>module.exports.parse(p))));"
+    )
+    parsed = json.loads(subprocess.run(
+        ["node", "-e", script], input=json.dumps(phrases), text=True,
+        capture_output=True, check=True, timeout=10,
+    ).stdout)
+    module = types.ModuleType("pinned_app_actions")
+    exec(compile(actions, "pinned_app_actions.py", "exec"), module.__dict__)
+    nav = {"chat": "talk", "lab": "lab", "node": "node",
+           "world": "world", "settings": "settings"}
+    reads = {"state": "state", "models": "models", "lab": "lab"}
+    proposals = []
+    for phrase, reply in zip(phrases, parsed):
+        candidate = None
+        if reply.get("cause") == "local_navigation_only":
+            candidate = nav.get(reply.get("action"))
+        if candidate is None:
+            command = module.frase(phrase)
+            if command is not None:
+                tool, args = module.interpreta(command)
+                if args == {}:
+                    candidate = reads.get(tool)
+        proposals.append(candidate)
+    assert len(proposals) == len(phrases)
+    assert proposals[len(rows):] == [expected for _, expected in controls]
+    expected = [label for _, _, label in rows]
+    baseline = proposals[:len(rows)]
+    coverage = sum(p is not None for p in baseline)
+    correct = sum(p == y for p, y in zip(baseline, expected))
+    # Evaluate precedence offline. Unmatched neural proposals are not sent
+    # anywhere; this does not extend the host's permission or action catalog.
+    combined = {}
+    for kind, model in neural["models"].items():
+        pred = [r if r is not None else p for r, p in zip(baseline, model["predictions"])]
+        offset = 0
+        tasks = {}
+        for name, task in TASKS:
+            tasks[name] = pred[offset:offset+len(task)] == [r[2] for r in task]
+            offset += len(task)
+        combined[kind] = {"intent_correct": sum(p == y for p, y in zip(pred, expected)),
+                          "all_intents_correct": sum(tasks.values()), "tasks": tasks}
+    return {"scope": "exposed_DEV_parser_proposals_only",
+            "canonical_controls": len(controls), "rule_coverage": coverage,
+            "rule_correct": correct, "rule_predictions": baseline,
+            "rule_then_neural": combined, "actual_tasks_completed": 0,
+            "tool_calls": 0, "authority": "NONE"}
+
+
 if __name__ == "__main__":
-    print(json.dumps(run(),sort_keys=True,allow_nan=False))
+    import sys
+    if len(sys.argv) not in (1, 4) or (len(sys.argv) == 4 and sys.argv[1] != "--app-contracts"):
+        raise SystemExit("usage: native_voice_task_probe.py [--app-contracts MINI ACTIONS]")
+    result = run()
+    if len(sys.argv) == 4:
+        result["recovered_app"] = recovered_baseline(sys.argv[2], sys.argv[3], result)
+    print(json.dumps(result,sort_keys=True,allow_nan=False))
