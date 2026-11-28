@@ -117,3 +117,77 @@ def project(nodes: Tuple[str, ...], observations: Tuple[Observation, ...], *,
     if len(resources.encode(summary)) >= 1024 or len(resources.encode(details)) > MAX_BYTES:
         raise ValueError('projection_output_bound')
     return {'summary': summary, 'details': details}
+
+
+def project_mcp_metrics(nodes, samples, *, now, verify_sample=None):
+    """Adapt rack_metrics replies to the existing display projection.
+
+    The host witnesses the exact response and opaque node binding. A hash
+    or loopback is not authentication. Root disk is not aggregate storage.
+    Never infer model identity, reachability, energy or admission from metrics.
+    Missing/rejected samples yield absent fields, not zero. No network or writes.
+    """
+    if (type(nodes) is not tuple or not 1 <= len(nodes) <= 6
+            or not all(_ref(n) for n in nodes) or len(set(nodes)) != len(nodes)
+            or type(samples) is not tuple or len(samples) > len(nodes)):
+        raise ValueError('mcp_projection_input_invalid')
+    observations, witnessed, seen = [], set(), set()
+    local_keys = {'ok', 'scope', 'checked_at', 'complete', 'metrics'}
+    remote_keys = local_keys | {'alias', 'received_at', 'boot_ref', 'witness_ref'}
+    for pair in samples:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError('mcp_sample_invalid')
+        node, packet = pair
+        if not _ref(node) or node not in nodes or node in seen or type(packet) is not dict:
+            raise ValueError('mcp_sample_invalid')
+        seen.add(node)
+        if packet.get('ok') is not True:
+            continue
+        if len(resources.encode(packet)) > 8192:
+            raise ValueError('mcp_sample_bound')
+        scope = packet.get('scope')
+        if scope == 'local_host_only':
+            valid = set(packet) == local_keys
+        elif scope == 'owner_pinned_ssh_read':
+            valid = (set(packet) == remote_keys and type(packet.get('alias')) is str
+                     and _ref(packet.get('boot_ref')) and _ref(packet.get('witness_ref'))
+                     and type(packet.get('received_at')) is int
+                     and type(packet.get('checked_at')) is int
+                     and abs(packet['received_at'] - packet['checked_at']) <= 60)
+        else:
+            valid = False
+        if (not valid or type(packet.get('complete')) is not bool
+                or type(packet.get('checked_at')) is not int
+                or type(packet.get('metrics')) is not dict):
+            raise ValueError('mcp_sample_invalid')
+        try:
+            stamp = datetime.fromtimestamp(packet['checked_at'], timezone.utc).isoformat()
+        except (ValueError, OverflowError, OSError):
+            raise ValueError('mcp_sample_clock_invalid') from None
+        source = resources.sha(packet)
+        for name, origin, keys, mapping in (
+            ('memory', '/proc/meminfo',
+             {'total_bytes', 'available_bytes', 'swap_total_bytes', 'swap_free_bytes'},
+             {'total_bytes': 'memory_total_bytes', 'available_bytes': 'memory_available_bytes'}),
+            ('disk', 'statvfs:/', {'total_bytes', 'available_bytes'},
+             {'available_bytes': 'storage_available_bytes'}),
+        ):
+            row = packet['metrics'].get(name)
+            if (type(row) is not dict or set(row) != {'estado', 'source', 'values'}
+                    or row['estado'] != 'MEASURED' or row['source'] != origin):
+                continue
+            values = row['values']
+            if (type(values) is not dict or set(values) != keys
+                    or not all(type(v) is int and 0 <= v < 2**63 for v in values.values())
+                    or values['available_bytes'] > values['total_bytes']
+                    or (name == 'memory' and values['swap_free_bytes'] > values['swap_total_bytes'])):
+                continue
+            observations.extend(Observation(node, field, values[key], source, stamp, 'OBSERVED')
+                                for key, field in mapping.items())
+        try:
+            if callable(verify_sample) and verify_sample(node, copy.deepcopy(packet)) is True:
+                witnessed.add((node, source))
+        except Exception:
+            pass
+    return project(nodes, tuple(observations), now=now,
+                   verify_source=lambda row: (row['node_ref'], row['source_ref']) in witnessed)

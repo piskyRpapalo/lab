@@ -122,5 +122,68 @@ class FleetTests(unittest.TestCase):
         self.assertEqual(s['receipt_ref'], resources.sha({k:v for k,v in s.items() if k!='receipt_ref'}))
 
 
+class NativeMetricsBridgeTests(unittest.TestCase):
+    field = FleetTests.field
+    bounds = FleetTests.bounds
+
+    def packet(self):
+        return {'ok': True, 'scope': 'local_host_only', 'checked_at': int(NOW.timestamp()),
+                'complete': True, 'metrics': {
+                    'memory': {'estado': 'MEASURED', 'source': '/proc/meminfo',
+                               'values': {'total_bytes': 10, 'available_bytes': 4,
+                                          'swap_total_bytes': 2, 'swap_free_bytes': 1}},
+                    'disk': {'estado': 'MEASURED', 'source': 'statvfs:/',
+                             'values': {'total_bytes': 20, 'available_bytes': 8}}}}
+
+    def bridge(self, packet, witness=lambda n, p: True, now=NOW):
+        from meta_harness.fleet_projection import project_mcp_metrics
+        return project_mcp_metrics(NODES, ((NODES[0], packet),), now=now, verify_sample=witness)
+
+    def test_bridge_witness_and_no_admission(self):
+        p = self.packet()
+        before = copy.deepcopy(p)
+        r = self.bridge(p)
+        for field, value in (('memory_total_bytes', 10), ('memory_available_bytes', 4),
+                             ('storage_available_bytes', 8)):
+            self.assertEqual(self.field(r, field)['value'], value)
+            self.assertEqual(self.field(r, field)['source_ref'], resources.sha(p))
+        for field in ('reachable', 'catalog_models', 'loaded_models'):
+            self.assertEqual(self.field(r, field)['state'], 'NO_DATA')
+        self.bounds(r)
+        self.assertEqual(p, before)
+
+    def test_bridge_unwitnessed_or_stale(self):
+        for witness in (None, lambda n,p: False, lambda n,p: 1):
+            self.assertEqual(self.field(self.bridge(self.packet(), witness), 'memory_total_bytes')['state'], 'NO_DATA')
+        r = self.bridge(self.packet(), now=NOW+timedelta(seconds=121))
+        self.assertEqual(self.field(r, 'memory_total_bytes')['state'], 'STALE')
+        self.bounds(r)
+
+    def test_bridge_remote_is_not_reachability(self):
+        p = self.packet() | {'scope': 'owner_pinned_ssh_read', 'alias': 'fixture',
+                             'received_at': int(NOW.timestamp()), 'boot_ref': SOURCE, 'witness_ref': NODES[1]}
+        r = self.bridge(p, lambda n,v: n == NODES[0] and v == p)
+        self.assertEqual(self.field(r, 'memory_total_bytes')['state'], 'OBSERVED')
+        self.assertEqual(self.field(r, 'reachable')['state'], 'NO_DATA')
+        p['witness_ref'] = 'bad'
+        with self.assertRaises(ValueError):
+            self.bridge(p)
+
+    def test_bridge_invalid_rows_never_zero(self):
+        p = self.packet()
+        p['metrics']['memory']['values']['available_bytes'] = 11
+        p['metrics']['disk']['source'] = '/private'
+        r = self.bridge(p)
+        self.assertEqual(self.field(r, 'memory_available_bytes')['state'], 'NO_DATA')
+        self.assertEqual(self.field(r, 'storage_available_bytes')['state'], 'NO_DATA')
+        self.assertNotIn('/private', str(r))
+        self.bounds(r)
+
+    def test_bridge_rejected_sample(self):
+        r = self.bridge({'estado': 'NO_DATA', 'causa': 'owner_telemetry_grant_missing_or_expired'})
+        self.assertEqual(self.field(r, 'memory_total_bytes')['state'], 'NO_DATA')
+        self.bounds(r)
+
+
 if __name__ == '__main__':
     unittest.main()
