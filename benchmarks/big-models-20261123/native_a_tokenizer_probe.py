@@ -2,14 +2,13 @@
 
 Reuses SentencePiece 0.2.1, never reads files, accepts no inputs, never saves a
 model. Small fixture vocabulary is not the target Native 8192 vocabulary.
-Run: python native_a_tokenizer_probe.py
+Run: python native_a_tokenizer_probe.py [--byte-bpe]
+Byte-level mode reuses tokenizers 0.22.2; no new production dependency.
 """
 import hashlib
 import io
 import json
 import unicodedata
-
-import sentencepiece as spm
 
 TRAIN = (
     'Acho estado acción NO_DATA causa fuente',
@@ -28,6 +27,7 @@ PROBES = (
 
 
 def fit(kind):
+    import sentencepiece as spm
     buf = io.BytesIO()
     spm.SentencePieceTrainer.train(
         sentence_iterator=iter(TRAIN * 40), model_writer=buf,
@@ -41,6 +41,7 @@ def fit(kind):
 
 
 def run():
+    import sentencepiece as spm
     if not __debug__:
         raise RuntimeError('assertions must be enabled')
     out = {}
@@ -68,5 +69,49 @@ def run():
             'target_vocab': 8192, 'requested_fixture_vocab': 512, 'results': out}
 
 
+def run_byte_bpe():
+    """Reversible byte-level probe; preserve raw Unicode, not just NFC."""
+    import tokenizers
+    from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers
+
+    if not __debug__:
+        raise RuntimeError('assertions must be enabled')
+
+    def fit_byte_bpe():
+        tok = Tokenizer(models.BPE())
+        tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+        tok.decoder = decoders.ByteLevel()
+        tok.train_from_iterator(
+            TRAIN * 40,
+            trainer=trainers.BpeTrainer(
+                vocab_size=512,
+                initial_alphabet=sorted(pre_tokenizers.ByteLevel.alphabet()),
+                show_progress=False,
+            ),
+        )
+        return tok
+
+    first, second = fit_byte_bpe(), fit_byte_bpe()
+    assert first.to_str() == second.to_str(), 'tokenizer bytes not reproducible'
+    assert all(first.token_to_id(c) is not None for c in pre_tokenizers.ByteLevel.alphabet())
+    probes = PROBES + ('<pad><bos><eos>', '\r\n\u200d\u200b', '\ufeff', '\U0010ffff', '')
+    rows = []
+    for index, text in enumerate(probes):
+        enc = first.encode(text, add_special_tokens=False)
+        assert all(0 <= i < first.get_vocab_size() for i in enc.ids)
+        rows.append({'case': index, 'tokens': len(enc.ids),
+                     'roundtrip': first.decode(enc.ids, skip_special_tokens=False) == text})
+    assert all(row['roundtrip'] for row in rows)
+    return {'scope': 'synthetic_cpu_only', 'version': tokenizers.__version__,
+            'vocab': first.get_vocab_size(),
+            'sha256': hashlib.sha256(first.to_str().encode()).hexdigest(),
+            'cases': rows, 'reproducible': True, 'native_rows': 0,
+            'holdout_access': False, 'admission': 'NO_DATA(authorized_native_manifest_missing)'}
+
+
 if __name__ == '__main__':
-    print(json.dumps(run(), sort_keys=True, allow_nan=False))
+    import sys
+    if sys.argv[1:] not in ([], ['--byte-bpe']):
+        raise SystemExit('usage: native_a_tokenizer_probe.py [--byte-bpe]')
+    result = run_byte_bpe() if sys.argv[1:] else run()
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
