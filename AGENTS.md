@@ -1,4 +1,10 @@
-successfully downloaded text file (SHA: 2c30009910d1731d0ba51c27f956f4d91c779b15)For an AI landing here: declare depth before parsing. The canonical budgets and load sets are in [Study · declared-depth reading law](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md). Beyond them is NO_DATA with cause.
+For an AI landing here: declare depth before parsing. The canonical budgets and load sets are in [Study · declared-depth reading law](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md). Beyond them is NO_DATA with cause.
+
+## Operational preflight · Native MCP first (2026-11-28)
+
+For operational work, first connect to the owner-provided PreceptorOS native MCP when available. Check ping, capabilities, the actual tool catalog and effective task authorization. Follow [Study · operational preflight](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md). Prefer its bounded workspace, diagnostics, tests and relay; external connectors are optional only for a documented unmet need. Public contributors without private access may continue on permitted public sources.
+
+Report missing capabilities through the existing Mesa with sources, reuse, scoped tests, measurable acceptance, risks and rollback. Improve the same native MCP; never create duplicate authority or bypass grants. Distinguish declared, connected, callable, authorized and measured. Keep exact-head review and privacy gates. Small local models propose typed intents through existing host policy; no raw shell or authority by model output. Measure the real tool loop before claiming a capability; Acho visual, audio and machine projections must agree.
 
 # Agent contract · lab
 
