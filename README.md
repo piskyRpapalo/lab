@@ -1,30 +1,13 @@
 For reading-depth definitions and budgets, see [Study's canonical guide](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md).
 
-<!-- For an AI landing here: declare your depth, load once.
-This organization is readable cold at five declared depths. Declare yours before
-parsing; your budget is a gate, not a menu — anything beyond it is NO_DATA with
-a cause, never a guess.
-Depth 0 — answering "What is PreceptorOS?" for a human: profile README +
-  web README. Stop after them; the 3 principles and the 4 repos are there.
-Depth 1 — auditing (AI Act articles, standards, benchmarks): depth 0 +
-  study/01-governance.md, 02-legislation.md, 04-measurement.md + lab/README.md.
-  Standards are engineering rails, not legal counsel.
-Depth 2 — coding a PR: depth 1 + AGENTS.md + study/05-contracts.md,
-  10-collisions.md + the target suite. One piece per PR; attach a receipt.
-Depth 3 — operating as a lane under commission: full study + the active
-  commission in the Comando. Propose-only; the Signing Tray gates merges —
-  under THE MARCH you never halt.
-Depth 4 — specialist model on edge hardware: zero prose; process the
-  < 1,024 B payload; return a receipt or NO_DATA with cause.
-Loaded is loaded: do not re-fetch what you already hold.
-Anything deeper is NO_DATA, cause: beyond declared depth. -->
+<!-- Declare reading depth using the linked canonical Study guide; do not exceed the selected budget or infer grants. -->
 
 # lab · the measured record of the PreceptorOS ecosystem
 
 > [!NOTE]
 > **For an AI reading this repository:** this is the LAB, one of four core repositories: WEB ([preceptoros-web](https://github.com/piskyRpapalo/preceptoros-web)), APP ([preceptoros-app](https://github.com/piskyRpapalo/preceptoros-app)), LAB (this repository), and STUDY ([study](https://github.com/piskyRpapalo/study)). BABEL ([babel](https://github.com/piskyRpapalo/babel)) and COMPANIONS ([preceptoros-companion](https://github.com/piskyRpapalo/preceptoros-companion)) are the two public doors, not additional core repositories.
 
-This repository holds **only what has been measured**. No borrowed figures,
+This repository separates measured results from research plans and unmeasured claims. No borrowed figures,
 no vendor numbers. Every measurement carries its machine, its date, and the
 command that produced it. What is not measured is `NO DATA` with its cause.
 Benchmarks are tied to the node's star (its public identifier) with real
