@@ -1,6 +1,6 @@
 # Benchmarks · Pruebas de rendimiento · Tests de performance · Testes de desempenho · Benchmark delle prestazioni · Leistungsbenchmarks · Тесты производительности · Δοκιμές επιδόσεων · اختبارات قياس الأداء · 性能基准测试 · 성능 벤치마크 · प्रदर्शन बेंचमार्क
 
-Index of the available measured material, with no new inference. Each card keeps its own yardstick; `NO_DATA` marks a value the source does not substantiate. This index was checked against lab `origin/main` 3f49cf8 on 2026-10-28. The colony benchmark and the AI security corpus were added after that base; prior measurements are not remeasured. The corpus records no evaluated run.
+Index of the available measured material, with no new inference. Each card keeps its own yardstick; `NO_DATA` marks a value the source does not substantiate. Historical base check: lab `origin/main` 3f49cf8 on 2026-10-28. Later dated entries extend the index; the original check is not a current census. The colony benchmark and the AI security corpus were added after that base; prior measurements are not remeasured. The corpus records no evaluated run.
 
 ### हिंदी (hi) — बेंचमार्क परिचय
 
@@ -14,7 +14,7 @@ These localized introductions describe the existing index only; they do not clai
 
 Broadcast receipt: `figure=<value and unit or NO_DATA (cause)> | model=<public label or NO_DATA (cause)> | machine=<class or NO_DATA (cause)> | date=<YYYY-MM-DD or NO_DATA (cause)> | sha256=<source digest or NO_DATA (cause)>`. A digest identifies bytes; it is not a signature.
 
-Broadcast receipts now lead all 34 top-level benchmark cards; unsupported fields retain `NO_DATA` with a cause.
+The index records broadcast receipts for 34 top-level benchmark cards in its later source snapshot; the current independent card count is NO_DATA (not remeasured in this revision). Unsupported fields retain `NO_DATA` with a cause.
 
 - [Big Models · Hexelion TRAIN-03 physical DEV screening · updated 2026-11-24](big-models-20261123/README.md): 112/112 hard DEV samples; V3 42 responses/37 strict JSON; Maxwell EOS 12/12 strict and 8/12 exact DEV; TRAIN-02 blind comparison preregistered, not run. October Colibrí study recovered as a separate historical runtime/8 GB/rotating-LoRA research track with no measured Colibrí samples. Acho, C2C, CALM, SIM/DREAM and heterogeneous-fleet gates remain unpromoted.
 
@@ -32,7 +32,7 @@ Delegation evidence: [META-HARNESS-01 outcomes](receipts/20261112-meta-harness-s
 
 Public reproduction method: [BENCH-REPRO-01](../odd/tasks/bench-repro-01.md) extends the existing two-pass local runner with a public synthetic fixture. [Four new Qwen3 samples](receipts/20261112-public-throughput-qwen3.json) retain source and fixture hashes; this is a new experiment, not byte-identical reproduction of the unpublished #164 input. Throughput and task accuracy remain separate.
 
-Contributor instructions: [Submit a reproducible local benchmark](../docs/contributing-local-benchmarks.md) · method, privacy, negative controls and provenance; documentation, **not** a 33rd benchmark card.
+Contributor instructions: [Submit a reproducible local benchmark](../docs/contributing-local-benchmarks.md) · method, privacy, negative controls and provenance; documentation, **not** an additional measured benchmark card.
 
 - [3D STL geometry audit · 2026-11-11](receipts/20261111-stl-geometry-audit.md): four local binary STL mesh checks (topology, extents, signed volume); 3D AI-generation/physical print NO_DATA. Separate from the text-model matrix and throughput rankings.
 - [Local Ollama · Beelink · 2026-11-11](ollama-beelink-20261111/README.md): six installed models, 12 measured generation-throughput samples, wall/load metrics and original private receipt digest; quality and CPU/GPU split NO_DATA.
