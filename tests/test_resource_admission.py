@@ -153,7 +153,7 @@ class AdmissionTests(unittest.TestCase):
         packet = copy.deepcopy(packets[0])
         packet['record'].update(node='node-a', source_ref='9'*64)
         profile = copy.deepcopy(profiles[0])
-        profile.update(node='node-a', source_ref='9'*64')
+        profile.update(node='node-a', source_ref='9'*64)
         profile.pop('profile_ref')
         profile['profile_ref'] = resources.sha(profile)
         packets.append(packet)
