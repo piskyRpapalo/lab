@@ -38,9 +38,9 @@ or answer text.
 - `benchmarks/` — the measured cards of the ecosystem. The card index is
   [`benchmarks/README.md`](benchmarks/README.md); it is the only catalog.
   Each card keeps its methodology, its machine, its date, and its raw
-  numbers. What is not measured stays `NO DATA` with its cause. Census of
+  numbers. What is not measured stays `NO DATA` with its cause. Historical census of
   2026-11-09 at head `35539f37`: 31 top-level benchmark cards; one plan
-  folder (`flint-coexistence-20261030`) has no card yet.
+  folder (`flint-coexistence-20261030`) had no card at that cut. For later cards use the [benchmark index](benchmarks/README.md); the current independent recount is NO_DATA (not measured in this revision).
 - `counters/` — site and app counters, published as measured.
 - [`VIAS.md`](VIAS.md) — Cloudflare, GitHub API and rack route receipts.
 - [`ENERGY_BUDGET.md`](ENERGY_BUDGET.md) — net joules/token contract and
