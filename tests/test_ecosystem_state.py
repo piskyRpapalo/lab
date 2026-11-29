@@ -4,7 +4,7 @@ import unittest
 from argparse import Namespace
 from pathlib import Path
 
-from bin.estado_ecosistema import ceiling_refs, overall_status, parse_pair, receipt, repo_state, route_state, scrub_file
+from bin.ecosystem_state import ceiling_refs, overall_status, parse_pair, receipt, repo_state, route_state, scrub_file
 
 
 class EcosystemStateTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class EcosystemStateTests(unittest.TestCase):
     def test_repo_state_reports_cached_main_divergence_without_paths(self):
         values = iter(["a" * 40, "2 3", ""])
         from unittest.mock import patch
-        with patch("bin.estado_ecosistema.run_git", side_effect=lambda *a: next(values)):
+        with patch("bin.ecosystem_state.run_git", side_effect=lambda *a: next(values)):
             result = repo_state("web", Path("."))
         self.assertEqual((result["behind"], result["ahead"]), (2, 3))
         self.assertNotIn("path", result)
