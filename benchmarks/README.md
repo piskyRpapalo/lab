@@ -1,16 +1,8 @@
-# Benchmarks · Pruebas de rendimiento · Tests de performance · Testes de desempenho · Benchmark delle prestazioni · Leistungsbenchmarks · Тесты производительности · Δοκιμές επιδόσεων · اختبارات قياس الأداء · 性能基准测试 · 성능 벤치마크 · प्रदर्शन बेंचमार्क
+# Benchmarks
 
 Index of the available measured material, with no new inference. Each card keeps its own yardstick; `NO_DATA` marks a value the source does not substantiate. Historical base check: lab `origin/main` 3f49cf8 on 2026-10-28. Later dated entries extend the index; the original check is not a current census. The colony benchmark and the AI security corpus were added after that base; prior measurements are not remeasured. The corpus records no evaluated run.
 
-### हिंदी (hi) — बेंचमार्क परिचय
-
-यह PreceptorOS LAB का आधिकारिक बेंचमार्क सूचकांक है। प्रत्येक कार्ड में माप की विधि, उपलब्ध परिणाम और उनकी सीमाएँ अलग-अलग दी गई हैं। `NO_DATA` का अर्थ है कि स्रोत उस जानकारी की पुष्टि नहीं करता। पुराने परिणाम नए परीक्षण नहीं हैं; गति का माप मॉडल की गुणवत्ता या वास्तविक सुलभता का प्रमाण नहीं है। अंग्रेज़ी कार्ड मूल संदर्भ हैं। स्थानीय पुनरुत्पादन के लिए [योगदान संबंधी निर्देश](../docs/contributing-local-benchmarks.md) देखें।
-
-### 简体中文 (zh-Hans) — 基准测试简介
-
-这是 PreceptorOS LAB 的官方基准测试索引。每张卡片分别说明测量方法、已有结果及其局限。`NO_DATA` 表示来源无法证实该项信息。历史结果不代表重新测试；吞吐量并不等同于模型质量或实际无障碍能力。英文卡片为原始参考。有关本地复现，请参阅[贡献指南](../docs/contributing-local-benchmarks.md)。
-
-These localized introductions describe the existing index only; they do not claim full translations of every card or new measured results.
+For local reproduction, see the [benchmark contribution guide](../docs/contributing-local-benchmarks.md). Historical results are not new tests; throughput does not establish model quality or real accessibility.
 
 Broadcast receipt: `figure=<value and unit or NO_DATA (cause)> | model=<public label or NO_DATA (cause)> | machine=<class or NO_DATA (cause)> | date=<YYYY-MM-DD or NO_DATA (cause)> | sha256=<source digest or NO_DATA (cause)>`. A digest identifies bytes; it is not a signature.
 
