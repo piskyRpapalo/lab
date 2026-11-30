@@ -147,3 +147,81 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(out['record']['state'],'NO_DATA')
         self.assertEqual(calls,[])
 
+    def add_competing_node(self, setup):
+        """Second candidate is a test double, not a physical host observation."""
+        task, packets, profiles, policy, gate, session, worker, calls = setup
+        packet = copy.deepcopy(packets[0])
+        packet['record'].update(node='node-a', source_ref='9'*64)
+        profile = copy.deepcopy(profiles[0])
+        profile.update(node='node-a', source_ref='9'*64)
+        profile.pop('profile_ref')
+        profile['profile_ref'] = resources.sha(profile)
+        packets.append(packet)
+        profiles.append(profile)
+        return packet, profile
+
+    def witness_competitors(self, setup):
+        task, packets, profiles, policy, gate, session, worker, calls = setup
+        captured_packets, captured_profiles = copy.deepcopy((packets, profiles))
+        gate.verify_projection = lambda p: p in captured_packets
+        gate.witness = lambda p, t, r: (p in captured_profiles and t == task
+            and any(r == packet['record'] for packet in captured_packets))
+
+    def test_multiple_eligible_nodes_require_host_choice_before_route_or_lease(self):
+        setup = self.fixture()
+        self.add_competing_node(setup)
+        self.witness_competitors(setup)
+        host_calls = []
+        setup[4].route = lambda *_: host_calls.append('route') or True
+        setup[4].lease = lambda *_: host_calls.append('lease') or 'f'*64
+        receipt, record, calls = self.execute(setup)
+        self.assertEqual((receipt['phase'], record['state'], record['cause']),
+            ('blocked', 'NO_DATA', 'MULTIPLE_ELIGIBLE_REQUIRES_HOST_CHOICE'))
+        self.assertIsNone(record['choice'])
+        self.assertEqual((host_calls, calls), ([], []))
+        self.assertEqual(setup[5].budget.remaining, 128)
+
+    def test_unique_witnessed_candidate_survives_ineligible_competitor(self):
+        for reason in ('digest', 'stale', 'memory', 'pressure', 'unavailable'):
+            with self.subTest(reason=reason):
+                setup = self.fixture()
+                competitor, _ = self.add_competing_node(setup)
+                record = competitor['record']
+                if reason == 'digest':
+                    record['models']['items'][0]['model_version'] = '0'*64
+                elif reason == 'stale':
+                    record['observed_at'] = (fixtures.NOW-timedelta(seconds=121)).isoformat()
+                elif reason == 'memory':
+                    record['memory']['available_bytes'] = 1
+                elif reason == 'pressure':
+                    record['resources']['pressure'] = {'state':'NO_DATA'}
+                else:
+                    record['responds_now']['state'] = 'NO_DATA'
+                self.witness_competitors(setup)
+                for reverse in (False, True):
+                    if reverse:
+                        # A fresh session is needed: replay is not a new placement.
+                        fresh = self.fixture()
+                        fresh[1][:] = copy.deepcopy(setup[1][::-1])
+                        fresh[2][:] = copy.deepcopy(setup[2][::-1])
+                        self.witness_competitors(fresh)
+                        case = fresh
+                    else:
+                        case = setup
+                    receipt, admitted, calls = self.execute(case)
+                    self.assertEqual((receipt['phase'], admitted['state'], calls),
+                        ('complete', 'VERIFIED', ['dispatch']))
+                    self.assertEqual(admitted['choice']['node'], 'node-b')
+                    self.assertEqual(admitted['task_ref'], receipt['task_sha256'])
+
+    def test_no_eligible_node_does_not_dispatch_or_consume_budget(self):
+        setup = self.fixture()
+        self.add_competing_node(setup)
+        for packet in setup[1]:
+            packet['record']['memory']['available_bytes'] = 1
+        self.witness_competitors(setup)
+        receipt, record, calls = self.execute(setup)
+        self.assertEqual((receipt['phase'], record['cause'], calls),
+            ('blocked', 'RESOURCE_SHORTFALL', []))
+        self.assertIsNone(record['choice'])
+        self.assertEqual(setup[5].budget.remaining, 128)
