@@ -1,3 +1,7 @@
+> **Laboratorio y evidencia histórica · 16 dic 2026**
+>
+> Cada benchmark identifica fecha, pregunta, técnica, referencia, tamaño de muestra, resultado y límite. Las pruebas sintéticas no son resultados de producción. Energía de rack y energía atribuible a una corrida son métricas distintas. El índice de benchmarks sigue siendo la entrada a la evidencia pública.
+
 For reading-depth definitions and budgets, see [Study's canonical guide](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md).
 
 <!-- Declare reading depth using the linked canonical Study guide; do not exceed the selected budget or infer grants. -->
