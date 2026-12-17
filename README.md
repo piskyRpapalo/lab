@@ -8,8 +8,11 @@ For reading-depth definitions and budgets, see [Study's canonical guide](https:/
 
 # lab · the measured record of the PreceptorOS ecosystem
 
-> [!NOTE]
-> **For an AI reading this repository:** this is the LAB, one of four core repositories: WEB ([preceptoros-web](https://github.com/piskyRpapalo/preceptoros-web)), APP ([preceptoros-app](https://github.com/piskyRpapalo/preceptoros-app)), LAB (this repository), and STUDY ([study](https://github.com/piskyRpapalo/study)). BABEL ([babel](https://github.com/piskyRpapalo/babel)) and COMPANIONS ([preceptoros-companion](https://github.com/piskyRpapalo/preceptoros-companion)) are the two public doors, not additional core repositories.
+## Research scope
+
+The Lab compares local AI workloads against reproducible baselines and records energy only where a measurement can be attributed to the run. Cloud services are considered only for a specific, documented benefit; the Lab’s existing no-egress benchmark rule remains. Aggregate readings do not establish solar attribution or savings for a run.
+
+**Estado en la consolidación pública: Pendiente de reagregación.**
 
 This repository separates measured results from research plans and unmeasured claims. No borrowed figures,
 no vendor numbers. Every measurement carries its machine, its date, and the
