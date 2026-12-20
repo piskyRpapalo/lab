@@ -1,61 +1,37 @@
-> **Laboratorio y evidencia histórica · 16 dic 2026**
->
-> Cada benchmark identifica fecha, pregunta, técnica, referencia, tamaño de muestra, resultado y límite. Las pruebas sintéticas no son resultados de producción. Energía de rack y energía atribuible a una corrida son métricas distintas. El índice de benchmarks sigue siendo la entrada a la evidencia pública.
+# PreceptorOS Lab
 
-For reading-depth definitions and budgets, see [Study's canonical guide](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md).
+**Local First · Autonomous Energy**
 
-<!-- Declare reading depth using the linked canonical Study guide; do not exceed the selected budget or infer grants. -->
+Public benchmark evidence for local software and specialized AI, including execution efficiency, quality, latency and energy measurements where attributable to a workload.
 
-# lab · the measured record of the PreceptorOS ecosystem
+## Benchmarks · Pruebas de rendimiento · Tests de performance · Testes de desempenho · Benchmark delle prestazioni · Leistungsbenchmarks · Тесты производительности · Δοκιμές επιδόσεων · اختبارات قياس الأداء · 性能基准测试 · 성능 벤치마크 · प्रदर्शन बेंचमार्क
 
-## Research scope
+[Explore the full benchmark index](benchmarks/README.md)
 
-The Lab compares local AI workloads against reproducible baselines and records energy only where a measurement can be attributed to the run. Cloud services are considered only for a specific, documented benefit; the Lab’s existing no-egress benchmark rule remains. Aggregate readings do not establish solar attribution or savings for a run.
+## Selected research milestones
 
-**Estado en la consolidación pública: Pendiente de reagregación.**
+| Study | Measured result and scope |
+| --- | --- |
+| [Context fusion — 2026-11-20](benchmarks/context-fusion-20261120/README.md) | 64/64 calibrated vs 19/64 unaligned retrievals; controlled synthetic fixture, not model inference or KV fusion. |
+| [Local receipt extraction — 2026-11-12](benchmarks/receipts/20261112-receipt-extraction-qwen25vl-local.md) | 139/142 fields correct (97.9%); contributor-reported CPU run on 26 receipts, labels not independently checked. |
+| [Local Qwen 35B-A3B throughput — 2026-10-16](benchmarks/qwen36-35b-20261016/README.md) | Generation: 20.760 tok/s Vulkan vs 2.114 tok/s CPU; two repetitions per backend, not a quality or energy measurement. |
 
-This repository separates measured results from research plans and unmeasured claims. No borrowed figures,
-no vendor numbers. Every measurement carries its machine, its date, and the
-command that produced it. What is not measured is `NO DATA` with its cause.
-Benchmarks are tied to the node's star (its public identifier) with real
-telemetry samples — traces, verdicts, harness output — and never raw prompt
-or answer text.
+Each result preserves its date, hardware class, method, baseline, sample size, units and limitations where recorded. Synthetic checks are not production results; throughput does not establish model quality.
 
-## [Benchmarks](benchmarks/README.md)
+Autonomous Energy is an engineering goal. A rack reading, a device rating or a digest does not prove the energy consumed by a particular run or its solar origin. Unmeasured claims are recorded as `NO_DATA` with a cause.
 
-## Contents
+## Reproduce the work
 
-- `benchmarks/` — the measured cards of the ecosystem. The card index is
-  [`benchmarks/README.md`](benchmarks/README.md); it is the only catalog.
-  Each card keeps its methodology, its machine, its date, and its raw
-  numbers. What is not measured stays `NO DATA` with its cause. Historical census of
-  2026-11-09 at head `35539f37`: 31 top-level benchmark cards; one plan
-  folder (`flint-coexistence-20261030`) had no card at that cut. For later cards use the [benchmark index](benchmarks/README.md); the current independent recount is NO_DATA (not measured in this revision).
-- `counters/` — site and app counters, published as measured.
-- [`VIAS.md`](VIAS.md) — Cloudflare, GitHub API and rack route receipts.
-- [`ENERGY_BUDGET.md`](ENERGY_BUDGET.md) — net joules/token contract and
-  measured availability.
-- [`RACK.md`](RACK.md) — seven-day freshness rule and sensor route receipt.
-- `python3 bin/rack_status.py --observed-at <ISO-8601-UTC>` — calculate
-  LIVE/STALE when reading a dated observation.
-- `python3 bin/measure_yardstick.py` — run the canonical test yardstick twice
-  and emit a privacy-safe receipt with counts, state, runtime and source commit.
-- `python3 bin/verify_a11y_install.py --app-root <path>` — verify the app voice
-  installer dry-run in an isolated home and emit a counts-only receipt.
-- `python3 bin/verify_llms_tree.py` — check physical targets from `llms.txt`.
+- [Benchmark index](benchmarks/README.md) — canonical source of published benchmark cards.
+- [Local benchmark methodology](docs/contributing-local-benchmarks.md) — reproducibility and privacy.
+- [Energy measurement contract](ENERGY_BUDGET.md) — metric definitions and evidence limits.
 
-## Methodology
+Private data and operational state are not part of this portfolio.
 
-Honest sensors: a sensor that cannot read reports `NO DATA` with its cause —
-never a stale number, never an invented one. Downloads are not a quality
-signal. Speed is a property of a machine and a day, not of a model. A figure
-is never republished without its source measurement.
+[PreceptorOS website](https://preceptoros.org/) · [David Pecero Caballero](https://github.com/piskyRpapalo)
+
+**Measured or NO_DATA.**
 
 ## License
 
-Apache-2.0 (see LICENSE).
-
-
-## Public and private — what a contributor can reach
-
-Measured 2026-11-06: this organization keeps private repositories — the house's own table (governance, the signature ledger, the mailbox, the rack, the living map). They exist and they are named, not hidden; a reader outside the organization simply cannot open them. **Nothing on the public side requires reading them.** The public repositories are complete for any contributor: read the repository's contract file, run the tests, open a pull request that carries its own measurement. Every merge still waits for a human signature — the FIRMA — served by the maintainers. You never need access to a private repository to advance.
+Apache-2.0 (see [LICENSE](LICENSE)).
