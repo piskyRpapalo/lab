@@ -1,8 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
-from benchmarks.batidora.guard import safe
-from benchmarks.batidora.replay import Receiver, snapshot, changes, render, compare
+from batidora.guard import safe
+from batidora.replay import Receiver, snapshot, changes, render, compare
 
 
 class ReplayTest(unittest.TestCase):

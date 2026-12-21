@@ -4,8 +4,8 @@ Compare two **trusted, stable copies** of Python test directories with the same 
 
 ```sh
 python3 -m unittest tests.test_batidora
-python3 -m benchmarks.batidora.replay before/tests after/tests review.html
-python3 -m benchmarks.batidora.guard before/tests after/tests
+python3 -m batidora.replay before/tests after/tests review.html
+python3 -m batidora.guard before/tests after/tests
 ```
 
 Open the new HTML file locally to reverse the comparison, inspect changed IDs and view the gap recovery result. Keep the report private. It embeds file names, test IDs and digests. It makes no network requests. The output path must not exist.
