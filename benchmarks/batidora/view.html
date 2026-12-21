@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Batidora · Revisión local</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f3f5ff;--muted:#b3b7ce;--line:#39374f;--a:#87efda;--violet:#baa5ff;--warn:#ffd28a}
+body{margin:0;background:radial-gradient(ellipse at 75% -30%,#332555,transparent 65%),#0f0f1d;color:var(--ink);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(1080px,93%);margin:auto;padding:28px 0 64px}
+header,.row,.legend,button,.pill,nav{display:flex;align-items:center;gap:12px}
+header,.row,.legend{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+header strong{letter-spacing:.13em;font-size:13px}
+small,.mono,button,.pill{font:500 12px/1.5 ui-monospace,monospace}
+small{color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px}
+svg{display:block}
+#orbit{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:clamp(34px,4vw,48px);line-height:1.05;letter-spacing:-.055em;margin:28px 0 8px}
+h2{font-size:19px;letter-spacing:-.025em;margin:0}
+p{margin:0;color:var(--muted)}
+nav{margin:22px 0 18px;gap:4px;padding:4px;border:1px solid var(--line);background:#121220;border-radius:22px;width:fit-content}
+button{color:var(--muted);border:0;border-radius:19px;background:none;padding:9px 18px;cursor:pointer}
+button[aria-pressed=true]{background:#393253;color:white;box-shadow:inset 0 0 0 1px #605280}
+button:hover{color:white}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+article,details{min-width:0;background:linear-gradient(125deg,#222135aa,#19182aff);border:1px solid var(--line);border-radius:22px;padding:24px}
+.pill{background:#ffcb7611;color:var(--warn);padding:5px 11px;border:1px solid #ffc67255;border-radius:18px}
+.block .pill{color:#ffa5b7;background:#f6809311;border-color:#ef719566}
+figure{margin:17px 0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:25px}
+#chart{position:relative;max-width:202px;margin:auto;width:100%}
+#total{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+b{font-variant-numeric:tabular-nums}
+#total b,#percent{font-size:44px;line-height:1.18;letter-spacing:-.05em}
+.legend{padding:9px 2px;color:var(--muted);border-bottom:1px solid var(--line);font-size:14px}
+.legend b{color:white}
+i{display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--a);margin-right:8px}
+#percent{color:var(--a);margin:26px 0 4px;display:block}
+.bar{margin:17px 0}
+.track{background:#100f1f;border-radius:10px;height:9px;margin-top:7px;overflow:hidden}
+.track div{height:100%;border-radius:inherit;background:var(--violet);transition:width .35s}
+#delta{background:var(--a)}
+.caption{font-size:13px}
+#list{margin:15px 0 0;padding:0;list-style:none;max-height:270px;overflow:auto}
+li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;font:13px/1.6 monospace;color:#dedbf2}
+li span{color:var(--a);margin-right:12px}
+.block li span{color:#ffa5b7}
+.flow{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 14px;align-items:center;color:var(--muted)}
+.flow b{font:12px monospace;padding:7px 9px;border-radius:10px;background:#302d49;color:white}
+.flow b:last-child{color:var(--a)}
+details{margin-top:16px;padding:15px 22px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--muted)}
+details p{padding:8px 0;font:12px/1.6 monospace}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article{padding:18px}figure{gap:15px}#total b{font-size:32px}.legend{font-size:12px}button{padding:10px 12px}small{font-size:10px}.pill{font-size:11px}.row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><div class="brand"><svg id="orbit" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#87efda" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 4.61" fill="none"/></svg><strong>LAB / BATIDORA</strong></div><small>Revisión local</small></header>
+<h1>¿Qué cambia?</h1>
+<p>Comparación estática de pruebas Python · Sin ejecutar el código analizado</p>
+<nav aria-label="Sentido de la comparación"><button id="forward">Base → Candidata</button><button id="reverse">Candidata → Base</button></nav>
+<section class="grid" aria-live="polite">
+<article><div class="row"><h2>Integridad de pruebas</h2><span class="pill" id="status"></span></div>
+<figure><div id="chart"><svg aria-hidden="true" viewBox="0 0 200 200" id="ticks"></svg><div id="total"><b id="count"></b><small>pruebas</small></div></div>
+<div><div class="legend">Iniciales <b id="start"></b></div><div class="legend"><span><i></i>Conservadas</span><b id="kept"></b></div>
+<div class="legend"><span><i style="background:#baa5ff"></i>Nuevas</span><b id="added"></b></div>
+<div class="legend"><span><i style="background:#ffa5b7"></i>Retiradas</span><b id="removed"></b></div></div></figure>
+<p id="message" class="caption"></p></article>
+<article><h2>Transferencia de estado</h2><b id="percent"></b><p id="saving"></p>
+<div class="bar"><div class="row"><span>Instantánea completa</span><b class="mono" id="bytesFull"></b></div><div class="track"><div id="full"></div></div></div>
+<div class="bar"><div class="row"><span>Solo cambios</span><b class="mono" id="bytesDelta"></b></div><div class="track"><div id="delta"></div></div></div>
+<p class="caption">JSON UTF-8 sin comprimir. Ambos métodos parten de la misma base.</p></article>
+<article><h2>Detalle de cambios</h2><ul id="list"></ul></article>
+<article><h2>Recuperación ante un salto</h2><div class="flow"><b>Rev. 0</b> → <b>Falta rev. 1</b> → <b>Rev. 2 completa</b></div>
+<p>En el ensayo se descartó el cambio fuera de orden. La instantánea restauró todos los identificadores y sus huellas.</p></article>
+</section>
+<details><summary>Huellas y límites de la revisión</summary><p id="hashes"></p>Las huellas del estado representan identificadores y aserciones detectadas. Un ID conservado puede tener cambios internos. La revisión no mide cobertura ni autoriza despliegues.</details>
+</main>
+<script>
+const reports=__REPORT__;
+const el=id=>document.getElementById(id);
+function show(index){
+ const r=reports[index], m=r.issues, lost=m.removed.length;
+ const text=(id,value)=>{el(id).textContent=value};
+ document.body.classList.toggle('block',r.state==='BLOCK');
+ ['forward','reverse'].forEach((id,i)=>el(id).setAttribute('aria-pressed',String(i===index)));
+ text('status',{BLOCK:'Bloqueada',REVIEW:'Revisar',UNCHANGED:'Sin cambios'}[r.state]);
+ text('count',r.counts[1]); text('start',r.counts[0]); text('kept',r.kept);
+ text('added',r.added.length); text('removed',lost);
+ const total=r.kept+r.added.length+lost, n=Math.min(total,120);
+ const ticks=el('ticks'); ticks.replaceChildren();
+ for(let i=0;i<n;i++){
+   const line=document.createElementNS(ticks.namespaceURI,'line');
+   const ordinal=i*total/n;
+   const color=ordinal<r.kept?'#87efda':ordinal<r.kept+r.added.length?'#baa5ff':'#ffa5b7';
+   for(const [k,v] of Object.entries({x1:100,x2:100,y1:13,y2:29,stroke:color,'stroke-width':Math.min(10,340/n),'stroke-linecap':'round',transform:'rotate('+(i*360/n)+' 100 100)'}))line.setAttribute(k,v);
+   ticks.append(line);
+ }
+ text('message',lost?'Faltan pruebas de la revisión inicial. Comprueba las bajas.':m.skipped.length?'Se detectaron pruebas omitidas.':'Se mantienen todos los identificadores de la revisión inicial.');
+ const change=(1-r.delta/r.full)*100;
+ text('percent',Math.abs(change).toLocaleString('es-ES',{maximumFractionDigits:1})+' %');
+ text('saving',change>=0?'menos bytes al enviar los cambios':'más bytes al enviar los cambios');
+ for(const [id,b] of [['full',r.full],['delta',r.delta]]){
+   text(id==='full'?'bytesFull':'bytesDelta',b+' B');
+   el(id).style.width=b/Math.max(r.full,r.delta)*100+'%';
+ }
+ const list=el('list'); list.replaceChildren();
+ for(const [kind,entries] of [['+',r.added],['−',m.removed],['Omitida',m.skipped],['Aserción',m.assertions_changed],['Archivo',m.files_changed]]){
+   for(const name of entries){
+     const li=document.createElement('li'), tag=document.createElement('span');
+     tag.textContent=kind;li.append(tag,name);list.append(li);
+   }
+ }
+ if(!list.children.length)list.textContent='Sin cambios estructurales.';
+ text('hashes',r.baseline+' → '+r.candidate);
+}
+el('forward').onclick=()=>show(0);el('reverse').onclick=()=>show(1);show(0);
+</script></html>
